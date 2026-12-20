@@ -28,6 +28,10 @@ Every result should depend only on `propext`, `Classical.choice` and `Quot.sound
 
 The headline statements are in `LevConjecture/Statement.lean`, namespace `LevConjecture.Statement`: `lev_conjecture`, `main_theorem`, `second_order`, `variance`.
 
+## Acknowledgments
+
+The proofs, this Lean formalization and the paper were developed with substantial assistance from Claude, an AI system made by Anthropic. The author checked the results and takes full responsibility for them. Every result listed above is machine-checked by Lean; `Audit.lean` confirms that each depends only on Lean's standard axioms.
+
 ## License
 
 Apache License 2.0; see `LICENSE`.
