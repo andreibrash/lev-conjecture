@@ -4,7 +4,7 @@
 
 By Andrei Brasoveanu (independent researcher, abrasoveanu@protonmail.com).
 
-Companion code for the paper *Distinct partial sums of a random ordering of a finite abelian group: a proof of Lev's conjecture* (arXiv link to be added once posted).
+Companion code for the paper *Distinct partial sums of a random ordering of a finite abelian group: a proof of Lev's conjecture* [arXiv:2612.33393](https://arxiv.org/abs/2612.33393).
 
 Machine-checked proofs of every theorem, lemma and remark in the paper.
 
