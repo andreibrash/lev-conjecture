@@ -2,3 +2,8 @@ import LevConjecture.Lemma1Full
 import LevConjecture.Variance
 import LevConjecture.Variance2
 import LevConjecture.Statement
+import LevConjecture.CLT.TwoTime.Final
+import LevConjecture.CLT.Rate.FinalRate
+import LevConjecture.CLT.Prefix.JointP2
+import LevConjecture.CLT.Uniform
+import LevConjecture.CLT.Kolmogorov
