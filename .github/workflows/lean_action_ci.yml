@@ -14,7 +14,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: leanprover/lean-action@v1
-      - name: Axiom audit
+      - name: Build the martingale CLT library on its own
+        run: lake build MartingaleCLT
+      - name: Axiom audit (Lev's conjecture paper, 40 results)
         run: |
-          lake env lean LevConjecture/Audit.lean | tee audit.txt
-          test "$(grep -c '\[propext, Classical.choice, Quot.sound\]' audit.txt)" -eq 40
+          lake env lean LevConjecture/Audit.lean | tee audit_lev.txt
+          test "$(grep -c 'depends on axioms' audit_lev.txt)" -eq 40
+          test "$(grep -c '\[propext, Classical.choice, Quot.sound\]' audit_lev.txt)" -eq 40
+      - name: Axiom audit (CLT paper, 102 results)
+        run: |
+          lake env lean LevConjecture/CLT/Audit.lean | tee audit_clt.txt
+          test "$(grep -c 'depends on axioms' audit_clt.txt)" -eq 102
+          test "$(grep -c '\[propext, Classical.choice, Quot.sound\]' audit_clt.txt)" -eq 102
+      - name: No sorry
+        run: |
+          ! grep -rn --include=*.lean -w 'sorry' LevConjecture MartingaleCLT
