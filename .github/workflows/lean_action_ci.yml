@@ -29,3 +29,7 @@ jobs:
       - name: No sorry
         run: |
           ! grep -rn --include=*.lean -w 'sorry' LevConjecture MartingaleCLT
+
+defaults:
+  run:
+    shell: bash
