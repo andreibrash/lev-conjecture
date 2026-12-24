@@ -1,5 +1,7 @@
 set -e
+mkdir -p data
 S=1000000
+python3 sim.py data/Z4096.npy $S 11 4096
 python3 sim.py data/E12.npy $S 12 elem 12 1 &
 python3 sim.py data/Z2_6xZ64.npy $S 13 elem 6 64
 wait
