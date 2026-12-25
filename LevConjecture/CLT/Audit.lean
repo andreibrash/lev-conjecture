@@ -77,9 +77,11 @@ open LevConjecture LevConjecture.CLT
 #print axioms MartingaleCLT.charFun_bound_sharp
 #print axioms MartingaleCLT.charFun_bound_stopped
 #print axioms LevConjecture.CLT.sig2n_rate
-#print axioms LevConjecture.CLT.mean_abs_Q_T
+#print axioms LevConjecture.CLT.mean_abs_Q_sum
+#print axioms LevConjecture.CLT.mean_Vc_ge
 #print axioms LevConjecture.CLT.errG_rate
 #print axioms LevConjecture.CLT.quad_rate
+#print axioms LevConjecture.CLT.keyErr_param_sum
 #print axioms LevConjecture.CLT.keyErr_rate
 #print axioms LevConjecture.CLT.B_rate
 #print axioms LevConjecture.CLT.clt_rate

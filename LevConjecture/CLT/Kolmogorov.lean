@@ -5,9 +5,9 @@ import LevConjecture.CLT.Esseen.Kolmogorov
 /-!
 # Corollary 2: a Kolmogorov-distance rate
 
-There is an absolute constant `C` such that for every finite abelian group of order `n ≥ 2`,
-* `sup_x |P((N - c(n))/(σ√n) ≤ x) - Φ(x)| ≤ C n^{-1/40} log n` (`clt_kolmogorov`), and
-* `sup_x |P((N - E N)/√(Var N) ≤ x) - Φ(x)| ≤ C n^{-1/40} log n` (`clt_kolmogorov_std`).
+For every `0 < a < 1/8` there is a constant `C` such that for every finite abelian group of order `n ≥ 2`,
+* `sup_x |P((N - c(n))/(σ√n) ≤ x) - Φ(x)| ≤ C n^{-a}` (`clt_kolmogorov`), and
+* `sup_x |P((N - E N)/√(Var N) ≤ x) - Φ(x)| ≤ C n^{-a}` (`clt_kolmogorov_std`).
 
 The first follows from Theorem 2 (`clt_rate`) by the Esseen-type smoothing inequality
 (`Esseen.kolmogorov_of_charFun`); the second from the first and the mean and variance theorems of
@@ -103,25 +103,24 @@ theorem charFun_lawX_sub_one (t : ℝ) :
 
 end
 
-/-- **Corollary 2, core estimate.** For `n ≥ 3`, the distribution function of `(N - c(n))/√n` is
-within `C n^{-1/40} log n` of that of `N(0, σ²)`. -/
-theorem kolmogorov_core : ∃ C1 : ℝ, 0 ≤ C1 ∧ ∀ (G : Type) [AddCommGroup G] [Fintype G]
+/-- **Corollary 2, core estimate.** For `0 < a < 1/8` and `n ≥ 3`, the distribution function of
+`(N - c(n))/√n` is within `C n^{-a} log n` of that of `N(0, σ²)`. -/
+theorem kolmogorov_core (a : ℝ) (ha : 0 < a) (ha1 : a < 1 / 8) :
+    ∃ C1 : ℝ, 0 ≤ C1 ∧ ∀ (G : Type) [AddCommGroup G] [Fintype G]
     [DecidableEq G], 3 ≤ Fintype.card G → ∀ y : ℝ,
       |cdf (lawX G) y - cdf (gaussianReal 0 sig2nn) y|
-        ≤ C1 * ((Fintype.card G : ℝ) ^ (-(1 : ℝ) / 40) * Real.log (Fintype.card G)) := by
-  obtain ⟨C, hC⟩ := clt_rate
+        ≤ C1 * ((Fintype.card G : ℝ) ^ (-a) * Real.log (Fintype.card G)) := by
+  obtain ⟨C, hC⟩ := clt_rate (1 / 2 - 4 * a) (by linarith)
   set K := max C 0
   refine ⟨12 + 32 * K + 6 / √(sig2nn : ℝ), add_nonneg (add_nonneg (by norm_num)
     (mul_nonneg (by norm_num) (le_max_right _ _))) (div_nonneg (by norm_num) (Real.sqrt_nonneg _)),
     fun G _ _ _ hn y => ?_⟩
   set n := Fintype.card G
   have hn3 : (3 : ℝ) ≤ n := by exact_mod_cast hn
-  have hn1 : (1 : ℝ) ≤ n := by linarith
-  refine Esseen.kolmogorov_of_charFun (lawX G) sig2nn sig2nn_ne_zero sig2_le_one n K hn3
-    (le_max_right _ _) (charFun_lawX_sub_one G) (fun t ht => ?_) y
-  have ht' : |t| ≤ (n : ℝ) ^ ((1 : ℝ) / 20) :=
-    ht.trans (Real.rpow_le_rpow_of_exponent_le hn1 (by norm_num))
-  have h := hC G t ht'
+  refine Esseen.kolmogorov_of_charFun (lawX G) sig2nn sig2nn_ne_zero sig2_le_one a ha (by linarith)
+    n K hn3 (le_max_right _ _) (charFun_lawX_sub_one G) (fun t _ => ?_) y
+  have h := hC G t
+  rw [show -(1 : ℝ) / 2 + (1 / 2 - 4 * a) = -(4 * a) by ring] at h
   have e : charFun (gaussianReal 0 sig2nn) t = ((Real.exp (-(t ^ 2 * sig2 / 2)) : ℝ) : ℂ) := by
     rw [Esseen.charFun_gauss0]
     congr 2
@@ -129,29 +128,29 @@ theorem kolmogorov_core : ∃ C1 : ℝ, 0 ≤ C1 ∧ ∀ (G : Type) [AddCommGrou
     ring
   rw [e]
   refine h.trans ?_
-  have : 0 ≤ (1 + |t|) ^ 3 * (n : ℝ) ^ (-(1 : ℝ) / 10) := by positivity
+  have : 0 ≤ (1 + |t|) ^ 3 * (n : ℝ) ^ (-(4 * a)) := by positivity
   rw [mul_assoc, mul_assoc]
   exact mul_le_mul_of_nonneg_right (le_max_left _ _) this
 
-theorem trivial_bound_two {a b : ℝ} (ha0 : 0 ≤ a) (ha1 : a ≤ 1) (hb0 : 0 ≤ b) (hb1 : b ≤ 1) :
-    |a - b| ≤ 4 * ((2 : ℝ) ^ (-(1 : ℝ) / 40) * Real.log 2) := by
-  have h1 : (1 : ℝ) / 2 ≤ (2 : ℝ) ^ (-(1 : ℝ) / 40) := by
+theorem trivial_bound_two {a : ℝ} (ha : a ≤ 1) {u b : ℝ} (ha0 : 0 ≤ u) (ha1 : u ≤ 1) (hb0 : 0 ≤ b) (hb1 : b ≤ 1) :
+    |u - b| ≤ 4 * ((2 : ℝ) ^ (-a) * Real.log 2) := by
+  have h1 : (1 : ℝ) / 2 ≤ (2 : ℝ) ^ (-a) := by
     have := Real.rpow_le_rpow_of_exponent_le (show (1 : ℝ) ≤ 2 by norm_num)
-      (show (-1 : ℝ) ≤ -(1 : ℝ) / 40 by norm_num)
+      (show (-1 : ℝ) ≤ -a by linarith)
     rwa [Real.rpow_neg_one, ← one_div] at this
   have h2 := Real.log_two_gt_d9
-  have h3 : |a - b| ≤ 1 := by rw [abs_le]; constructor <;> linarith
+  have h3 : |u - b| ≤ 1 := by rw [abs_le]; constructor <;> linarith
   nlinarith
 
-/-- **Corollary 2 (first part).** -/
-theorem clt_kolmogorov : ∃ C : ℝ, ∀ (G : Type) [AddCommGroup G] [Fintype G] [DecidableEq G],
+/-- **Corollary 2 (first part)**, with a logarithm. -/
+theorem clt_kolmogorov_log (a : ℝ) (ha : 0 < a) (ha1 : a < 1 / 8) : ∃ C : ℝ, ∀ (G : Type) [AddCommGroup G] [Fintype G] [DecidableEq G],
     2 ≤ Fintype.card G → ∀ x : ℝ,
       |(uniformOn (Set.univ : Set (Fin (Fintype.card G) ≃ G))).real
           {σ | ((Ndist (σ : Fin (Fintype.card G) → G) : ℝ) - cN (Fintype.card G))
             / (Real.sqrt sig2 * Real.sqrt (Fintype.card G)) ≤ x}
         - cdf (gaussianReal 0 1) x|
-      ≤ C * ((Fintype.card G : ℝ) ^ (-(1 : ℝ) / 40) * Real.log (Fintype.card G)) := by
-  obtain ⟨C1, hC10, hC1⟩ := kolmogorov_core
+      ≤ C * ((Fintype.card G : ℝ) ^ (-a) * Real.log (Fintype.card G)) := by
+  obtain ⟨C1, hC10, hC1⟩ := kolmogorov_core a ha ha1
   refine ⟨max C1 4, fun G _ _ _ hn2 x => ?_⟩
   set n := Fintype.card G
   set U := uniformOn (Set.univ : Set (Fin n ≃ G))
@@ -166,15 +165,15 @@ theorem clt_kolmogorov : ∃ C : ℝ, ∀ (G : Type) [AddCommGroup G] [Fintype G
     rw [Xn, div_le_iff₀ (mul_pos hs hsn), div_le_iff₀ hsn]
     constructor <;> intro h <;> linarith
   rw [hset, ← cdf_lawX, ← stdPhi, ← gauss_sig_Iic, ← cdf_eq_real]
-  have hfac : 0 ≤ (n : ℝ) ^ (-(1 : ℝ) / 40) * Real.log n :=
+  have hfac : 0 ≤ (n : ℝ) ^ (-a) * Real.log n :=
     mul_nonneg (Real.rpow_nonneg hN.le _) (Real.log_nonneg (by exact_mod_cast (show 1 ≤ n by omega)))
   rcases Nat.lt_or_ge n 3 with h3 | h3
   · have h2 : n = 2 := by omega
-    have := trivial_bound_two (cdf_nonneg (lawX G) (Real.sqrt sig2 * x))
+    have := trivial_bound_two (a := a) (by linarith) (cdf_nonneg (lawX G) (Real.sqrt sig2 * x))
       (cdf_le_one _ _) (cdf_nonneg (gaussianReal 0 sig2nn) (Real.sqrt sig2 * x)) (cdf_le_one _ _)
     rw [h2] at hfac ⊢
     push_cast at hfac ⊢
-    calc _ ≤ 4 * ((2 : ℝ) ^ (-(1 : ℝ) / 40) * Real.log 2) := this
+    calc _ ≤ 4 * ((2 : ℝ) ^ (-a) * Real.log 2) := this
       _ ≤ _ := mul_le_mul_of_nonneg_right (le_max_right _ _) hfac
   · exact (hC1 G h3 _).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hfac)
 
@@ -283,31 +282,33 @@ theorem log_succ_le_two_log {n : ℝ} (hn : 2 ≤ n) : Real.log (n + 1) ≤ 2 * 
   rw [← Real.log_rpow (by linarith), Real.rpow_two]
   exact Real.log_le_log (by linarith) (by nlinarith)
 
-theorem log_div_le {n : ℝ} (hn : 1 ≤ n) : Real.log n / n ≤ 2 * n ^ (-(1 : ℝ) / 40) := by
+theorem log_div_le {a : ℝ} (ha : a ≤ 1 / 2) {n : ℝ} (hn : 1 ≤ n) : Real.log n / n ≤ 2 * n ^ (-a) := by
   have hn0 : 0 < n := by linarith
-  have h := Real.log_le_rpow_div hn0.le (show (0 : ℝ) < 39 / 40 by norm_num)
+  have h := Real.log_le_rpow_div hn0.le (show (0 : ℝ) < 1 - a by linarith)
   rw [div_le_iff₀ hn0]
-  have e : n ^ (-(1 : ℝ) / 40) * n = n ^ ((39 : ℝ) / 40) := by
-    rw [show (39 : ℝ) / 40 = -(1 : ℝ) / 40 + 1 by norm_num, Real.rpow_add hn0, Real.rpow_one]
-  have hp : 0 ≤ n ^ ((39 : ℝ) / 40) := Real.rpow_nonneg hn0.le _
+  have e : n ^ (-a) * n = n ^ (1 - a) := by
+    rw [show 1 - a = -a + 1 by ring, Real.rpow_add hn0, Real.rpow_one]
+  have hp : 0 ≤ n ^ (1 - a) := Real.rpow_nonneg hn0.le _
   rw [mul_assoc, e]
-  linarith
+  refine h.trans ?_
+  rw [div_le_iff₀ (by linarith)]
+  nlinarith
 
-theorem inv_sqrt_le {n : ℝ} (hn : 1 ≤ n) : 1 / Real.sqrt n ≤ n ^ (-(1 : ℝ) / 40) := by
+theorem inv_sqrt_le {a : ℝ} (ha : a ≤ 1 / 2) {n : ℝ} (hn : 1 ≤ n) : 1 / Real.sqrt n ≤ n ^ (-a) := by
   have hn0 : 0 < n := by linarith
   rw [Real.sqrt_eq_rpow, one_div, ← Real.rpow_neg hn0.le]
-  exact Real.rpow_le_rpow_of_exponent_le hn (by norm_num)
+  exact Real.rpow_le_rpow_of_exponent_le hn (by linarith)
 
 set_option maxHeartbeats 1600000 in
-/-- **Corollary 2 (second part).** The same rate for `(N - E N)/√(Var N)`. -/
-theorem clt_kolmogorov_std : ∃ C : ℝ, ∀ (G : Type) [AddCommGroup G] [Fintype G] [DecidableEq G],
+/-- **Corollary 2 (second part).** The same rate for `(N - E N)/√(Var N)`, with a logarithm. -/
+theorem clt_kolmogorov_std_log (a0 : ℝ) (ha0' : 0 < a0) (ha1' : a0 < 1 / 8) : ∃ C : ℝ, ∀ (G : Type) [AddCommGroup G] [Fintype G] [DecidableEq G],
     2 ≤ Fintype.card G → ∀ x : ℝ,
       |(uniformOn (Set.univ : Set (Fin (Fintype.card G) ≃ G))).real
           {σ | ((Ndist (σ : Fin (Fintype.card G) → G) : ℝ) - EN G (Fintype.card G))
             / Real.sqrt (VarN G (Fintype.card G)) ≤ x}
         - cdf (gaussianReal 0 1) x|
-      ≤ C * ((Fintype.card G : ℝ) ^ (-(1 : ℝ) / 40) * Real.log (Fintype.card G)) := by
-  obtain ⟨C1, hC10, hC1⟩ := kolmogorov_core
+      ≤ C * ((Fintype.card G : ℝ) ^ (-a0) * Real.log (Fintype.card G)) := by
+  obtain ⟨C1, hC10, hC1⟩ := kolmogorov_core a0 ha0' ha1'
   obtain ⟨Cm, hCm⟩ := main_theorem
   obtain ⟨Cv, hCv⟩ := variance_thm
   set Cm' := |Cm|
@@ -335,7 +336,7 @@ theorem clt_kolmogorov_std : ∃ C : ℝ, ∀ (G : Type) [AddCommGroup G] [Finty
   have hsnne : Real.sqrt n ≠ 0 := hsn.ne'
   have hNne : (n : ℝ) ≠ 0 := hN.ne'
   set L := Real.log n
-  set P := (n : ℝ) ^ (-(1 : ℝ) / 40) * L with hP
+  set P := (n : ℝ) ^ (-a0) * L with hP
   have hL0 : 0 ≤ L := Real.log_nonneg hN1
   have hP0 : 0 ≤ P := mul_nonneg (Real.rpow_nonneg hN.le _) hL0
   have hprob0 : 0 ≤ U.real {σ | ((Ndist (σ : Fin n → G) : ℝ) - E) / Real.sqrt V ≤ x} :=
@@ -350,15 +351,15 @@ theorem clt_kolmogorov_std : ∃ C : ℝ, ∀ (G : Type) [AddCommGroup G] [Finty
   -- small `n`
   rcases Nat.lt_or_ge n 3 with h3 | h3
   · have h2 : n = 2 := by omega
-    have := trivial_bound_two hprob0 hprob1 (cdf_nonneg (gaussianReal 0 1) x) (cdf_le_one _ _)
-    have hfac : 0 ≤ (2 : ℝ) ^ (-(1 : ℝ) / 40) * Real.log 2 :=
+    have := trivial_bound_two (a := a0) (by linarith) hprob0 hprob1 (cdf_nonneg (gaussianReal 0 1) x) (cdf_le_one _ _)
+    have hfac : 0 ≤ (2 : ℝ) ^ (-a0) * Real.log 2 :=
       mul_nonneg (Real.rpow_nonneg (by norm_num) _) (Real.log_nonneg (by norm_num))
     have hn2' : (n : ℝ) = 2 := by exact_mod_cast h2
-    have hP2 : P = (2 : ℝ) ^ (-(1 : ℝ) / 40) * Real.log 2 := by
-      show (n : ℝ) ^ (-(1 : ℝ) / 40) * Real.log n = _
+    have hP2 : P = (2 : ℝ) ^ (-a0) * Real.log 2 := by
+      show (n : ℝ) ^ (-a0) * Real.log n = _
       rw [hn2']
     rw [hP2]
-    calc _ ≤ 4 * ((2 : ℝ) ^ (-(1 : ℝ) / 40) * Real.log 2) := this
+    calc _ ≤ 4 * ((2 : ℝ) ^ (-a0) * Real.log 2) := this
       _ ≤ _ := mul_le_mul_of_nonneg_right (le_max_right _ _) hfac
   have hN3 : (3 : ℝ) ≤ n := by exact_mod_cast h3
   have hL1 : 1 ≤ L := by
@@ -390,18 +391,18 @@ theorem clt_kolmogorov_std : ∃ C : ℝ, ∀ (G : Type) [AddCommGroup G] [Finty
     have e : V - σ2 * n = VarN G (Fintype.card G)
         - (Real.exp (-1) - 2 * Real.exp (-2)) * Fintype.card G := rfl
     rw [e]; linarith
-  have hLn : L / n ≤ 2 * (n : ℝ) ^ (-(1 : ℝ) / 40) := log_div_le hN1
-  have hisq : 1 / Real.sqrt n ≤ (n : ℝ) ^ (-(1 : ℝ) / 40) := inv_sqrt_le hN1
+  have hLn : L / n ≤ 2 * (n : ℝ) ^ (-a0) := log_div_le (by linarith) hN1
+  have hisq : 1 / Real.sqrt n ≤ (n : ℝ) ^ (-a0) := inv_sqrt_le (by linarith) hN1
   -- the relative variance error
   set δ := |V / (σ2 * n) - 1| with hδ
   have hδle : δ ≤ (8 * Cv' / σ2) * P := by
     have e : V / (σ2 * n) - 1 = (V - σ2 * n) / (σ2 * n) := by field_simp
     rw [hδ, e, abs_div, abs_of_pos (mul_pos hσ hN), div_le_iff₀ (mul_pos hσ hN)]
     have : Cv' * (4 * L ^ 2) ≤ (8 * Cv' / σ2) * P * (σ2 * n) := by
-      have hh : L * L ≤ L * (2 * (n : ℝ) ^ (-(1 : ℝ) / 40) * n) := by
+      have hh : L * L ≤ L * (2 * (n : ℝ) ^ (-a0) * n) := by
         apply mul_le_mul_of_nonneg_left _ hL0
         rw [div_le_iff₀ hN] at hLn; exact hLn
-      have e2 : (8 * Cv' / σ2) * P * (σ2 * n) = 4 * Cv' * (L * (2 * (n : ℝ) ^ (-(1 : ℝ) / 40) * n)) := by
+      have e2 : (8 * Cv' / σ2) * P * (σ2 * n) = 4 * Cv' * (L * (2 * (n : ℝ) ^ (-a0) * n)) := by
         rw [hP]; field_simp; try ring
       rw [e2]
       nlinarith
@@ -442,10 +443,10 @@ theorem clt_kolmogorov_std : ∃ C : ℝ, ∀ (G : Type) [AddCommGroup G] [Finty
   have hbb : |b| ≤ (3 * Cm' / Real.sqrt σ2) * P := by
     rw [hb, abs_div, abs_of_pos (mul_pos hss hsn), div_le_iff₀ (mul_pos hss hsn)]
     have e : (3 * Cm' / Real.sqrt σ2) * P * (Real.sqrt σ2 * Real.sqrt n)
-        = 3 * Cm' * L * ((n : ℝ) ^ (-(1 : ℝ) / 40) * Real.sqrt n) := by
+        = 3 * Cm' * L * ((n : ℝ) ^ (-a0) * Real.sqrt n) := by
       rw [hP]; field_simp; try ring
     rw [e]
-    have h1 : 1 ≤ (n : ℝ) ^ (-(1 : ℝ) / 40) * Real.sqrt n := by
+    have h1 : 1 ≤ (n : ℝ) ^ (-a0) * Real.sqrt n := by
       rw [div_le_iff₀ hsn] at hisq
       exact hisq
     have hCm0 : 0 ≤ Cm' := abs_nonneg _
@@ -513,6 +514,54 @@ theorem clt_kolmogorov_std : ∃ C : ℝ, ∀ (G : Type) [AddCommGroup G] [Finty
         have e2 : 2 * ((8 * Cv' / σ2) * P) = 16 * Cv' / σ2 * P := by ring
         rw [e]; linarith
     _ ≤ _ := mul_le_mul_of_nonneg_right (le_max_left _ _) hP0
+
+/-- A logarithm is absorbed by a smaller exponent. -/
+theorem absorb_log {a : ℝ} (ha1 : a < 1 / 8) {n : ℝ} (hn : 1 ≤ n) :
+    n ^ (-((a + 1 / 8) / 2)) * Real.log n ≤ 2 / (1 / 8 - a) * n ^ (-a) := by
+  have hn0 : 0 < n := by linarith
+  have hd : 0 < (1 / 8 - a) / 2 := by linarith
+  have h := Real.log_le_rpow_div hn0.le hd
+  have hp : 0 ≤ n ^ (-((a + 1 / 8) / 2)) := Real.rpow_nonneg hn0.le _
+  calc n ^ (-((a + 1 / 8) / 2)) * Real.log n
+      ≤ n ^ (-((a + 1 / 8) / 2)) * (n ^ ((1 / 8 - a) / 2) / ((1 / 8 - a) / 2)) :=
+        mul_le_mul_of_nonneg_left h hp
+    _ = (n ^ (-((a + 1 / 8) / 2)) * n ^ ((1 / 8 - a) / 2)) / ((1 / 8 - a) / 2) := by ring
+    _ = n ^ (-a) / ((1 / 8 - a) / 2) := by
+        rw [← Real.rpow_add hn0]; congr 2; ring
+    _ = 2 / (1 / 8 - a) * n ^ (-a) := by field_simp
+
+/-- **Corollary 2 (first part).** For every `0 < a < 1/8`, the Kolmogorov distance between
+`(N - c(n))/(σ√n)` and the standard normal law is `O(n^{-a})`, uniformly over groups. -/
+theorem clt_kolmogorov (a : ℝ) (ha : 0 < a) (ha1 : a < 1 / 8) : ∃ C : ℝ, ∀ (G : Type)
+    [AddCommGroup G] [Fintype G] [DecidableEq G], 2 ≤ Fintype.card G → ∀ x : ℝ,
+      |(uniformOn (Set.univ : Set (Fin (Fintype.card G) ≃ G))).real
+          {σ | ((Ndist (σ : Fin (Fintype.card G) → G) : ℝ) - cN (Fintype.card G))
+            / (Real.sqrt sig2 * Real.sqrt (Fintype.card G)) ≤ x}
+        - cdf (gaussianReal 0 1) x|
+      ≤ C * (Fintype.card G : ℝ) ^ (-a) := by
+  obtain ⟨C, hC⟩ := clt_kolmogorov_log ((a + 1 / 8) / 2) (by linarith) (by linarith)
+  refine ⟨max C 0 * (2 / (1 / 8 - a)), fun G _ _ _ hn2 x => (hC G hn2 x).trans ?_⟩
+  have hn1 : (1 : ℝ) ≤ Fintype.card G := by exact_mod_cast (show 1 ≤ Fintype.card G by omega)
+  have h0 : 0 ≤ (Fintype.card G : ℝ) ^ (-((a + 1 / 8) / 2)) * Real.log (Fintype.card G) :=
+    mul_nonneg (Real.rpow_nonneg (by linarith) _) (Real.log_nonneg hn1)
+  rw [mul_assoc]
+  exact mul_le_mul (le_max_left _ _) (absorb_log ha1 hn1) h0 (le_max_right _ _)
+
+/-- **Corollary 2 (second part).** The same rate for `(N - E N)/√(Var N)`. -/
+theorem clt_kolmogorov_std (a : ℝ) (ha : 0 < a) (ha1 : a < 1 / 8) : ∃ C : ℝ, ∀ (G : Type)
+    [AddCommGroup G] [Fintype G] [DecidableEq G], 2 ≤ Fintype.card G → ∀ x : ℝ,
+      |(uniformOn (Set.univ : Set (Fin (Fintype.card G) ≃ G))).real
+          {σ | ((Ndist (σ : Fin (Fintype.card G) → G) : ℝ) - EN G (Fintype.card G))
+            / Real.sqrt (VarN G (Fintype.card G)) ≤ x}
+        - cdf (gaussianReal 0 1) x|
+      ≤ C * (Fintype.card G : ℝ) ^ (-a) := by
+  obtain ⟨C, hC⟩ := clt_kolmogorov_std_log ((a + 1 / 8) / 2) (by linarith) (by linarith)
+  refine ⟨max C 0 * (2 / (1 / 8 - a)), fun G _ _ _ hn2 x => (hC G hn2 x).trans ?_⟩
+  have hn1 : (1 : ℝ) ≤ Fintype.card G := by exact_mod_cast (show 1 ≤ Fintype.card G by omega)
+  have h0 : 0 ≤ (Fintype.card G : ℝ) ^ (-((a + 1 / 8) / 2)) * Real.log (Fintype.card G) :=
+    mul_nonneg (Real.rpow_nonneg (by linarith) _) (Real.log_nonneg hn1)
+  rw [mul_assoc]
+  exact mul_le_mul (le_max_left _ _) (absorb_log ha1 hn1) h0 (le_max_right _ _)
 
 end CLT
 end LevConjecture

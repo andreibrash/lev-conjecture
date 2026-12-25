@@ -21,7 +21,8 @@ theorem, lemma and proposition in two papers:
 | Tag | Contents |
 |---|---|
 | `v1` (also `lev-v1`) | Paper 1 (the version cited in its submission) |
-| `clt-v1` | Papers 1 and 2; same Lean and build files as the arXiv ancillary files of paper 2. The paper 1 files are unchanged from `v1`. |
+| `clt-v1` | Papers 1 and 2, first version of the CLT formalization. |
+| `clt-v1.1` | Papers 1 and 2, with a stronger rate of convergence (Theorem 2 and Corollary 2 of paper 2). Same Lean and build files as the arXiv ancillary files of paper 2. The paper 1 files are unchanged from `v1`. |
 
 ## Building
 
@@ -31,10 +32,10 @@ Requirements: elan (Lean version manager). The toolchain (`leanprover/lean4:v4.3
     lake exe cache get                          # download prebuilt Mathlib
     lake build                                  # build both developments
     lake env lean LevConjecture/Audit.lean      # axioms of the 40 results of paper 1
-    lake env lean LevConjecture/CLT/Audit.lean  # axioms of the 102 results of paper 2
+    lake env lean LevConjecture/CLT/Audit.lean  # axioms of the 104 results of paper 2
 
 Every result should depend only on `propext`, `Classical.choice` and `Quot.sound`. The GitHub Actions workflow
-(badge above) runs exactly these commands on every push and fails unless all 142 results pass.
+(badge above) runs exactly these commands on every push and fails unless all 144 results pass.
 
 ## Files
 
@@ -49,7 +50,7 @@ Paper 2 (namespace `LevConjecture.CLT` unless stated):
   (depends only on Mathlib).
 - `LevConjecture/CLT/`: the decomposition N − c(n) = M + B, the martingale part, and the reduction to a covariance
   estimate; `Statement.lean`; Corollary 1 (`Uniform.lean`, `clt_uniform`) and Corollary 2 (`Kolmogorov.lean`,
-  `clt_kolmogorov`, `clt_kolmogorov_std`); `Audit.lean`, the axiom audit of the 102 results in the paper's table.
+  `clt_kolmogorov`, `clt_kolmogorov_std`); `Audit.lean`, the axiom audit of the 104 results in the paper's table.
 - `LevConjecture/CLT/TwoTime/`: the covariance estimate; `Final.lean` contains Theorem 1, `clt`.
 - `LevConjecture/CLT/Rate/`: Theorem 2, `clt_rate`.
 - `LevConjecture/CLT/Esseen/`: Esseen's smoothing inequality with Gaussian smoothing (namespace `Esseen`, depends

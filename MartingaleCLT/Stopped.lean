@@ -5,9 +5,9 @@ import MartingaleCLT.Finite
 
 * `charFun_bound_sharp`: if `Q ≤ σ² + δ` everywhere, the factor `e^{t²C/2}` of `charFun_bound`
   improves to `e^{t²δ/2}`.
-* `charFun_bound_stopped`: for any martingale difference array with `|X_k| ≤ c` and `Q ≤ C₀`, and any
-  `δ > 0`, with `ε = E|Q - σ²|`,
-  `‖E e^{itS} - e^{-t²σ²/2}‖ ≤ 2ε/δ + 2|t|³ c (σ² + δ + c²) + e^{t²(δ + c²)/2} (t²/2) (ε + C₀ ε/δ)`.
+* `charFun_bound_stopped`: for any martingale difference array with `|X_k| ≤ c`, and any `δ > 0`,
+  with `ε = E|Q - σ²|`,
+  `‖E e^{itS} - e^{-t²σ²/2}‖ ≤ 2ε/δ + 2|t|³ c (σ² + δ + c²) + e^{t²(δ + c²)/2} (t²/2) ε`.
   The proof stops the martingale when its quadratic variation exceeds `σ² + δ`.
 -/
 
@@ -183,19 +183,33 @@ theorem stopQ_le_Q (X : ℕ → Ω → ℝ) (lam : ℝ) (K : ℕ) (ω : Ω) :
   refine sum_le_sum (fun k _ => ?_)
   unfold stopX ind; split_ifs <;> simp [sq_nonneg]
 
+/-- If the quadratic variation exceeds the level, so does the stopped one. -/
+theorem stopQ_gt (X : ℕ → Ω → ℝ) (lam : ℝ) (ω : Ω) (m : ℕ) (h : lam < ∑ k ∈ range m, X k ω ^ 2) :
+    lam < ∑ k ∈ range m, stopX X lam k ω ^ 2 := by
+  induction m with
+  | zero => simpa using h
+  | succ m ih =>
+    rw [sum_range_succ] at h ⊢
+    by_cases hS : ∑ k ∈ range m, X k ω ^ 2 ≤ lam
+    · have e : ∑ k ∈ range m, stopX X lam k ω ^ 2 = ∑ k ∈ range m, X k ω ^ 2 :=
+        sum_congr rfl (fun k hk => by rw [stopX_eq X lam m ω hS k (mem_range.mp hk)])
+      have hy : stopX X lam m ω ^ 2 = X m ω ^ 2 := by simp [stopX, ind, hS]
+      rw [e, hy]; exact h
+    · have h1 := ih (not_le.mp hS)
+      have h2 := sq_nonneg (stopX X lam m ω)
+      linarith
+
 /-- **Stopped martingale CLT on a finite uniform space.** With `ε = E|Q - σ²|`, for every `δ > 0`:
-`‖E e^{itS} - e^{-t²σ²/2}‖ ≤ 2ε/δ + 2|t|³ c (σ² + δ + c²) + e^{t²(δ + c²)/2} (t²/2) (ε + C₀ ε / δ)`. -/
+`‖E e^{itS} - e^{-t²σ²/2}‖ ≤ 2ε/δ + 2|t|³ c (σ² + δ + c²) + e^{t²(δ + c²)/2} (t²/2) ε`. -/
 theorem charFun_bound_stopped [Nonempty Ω] (X : ℕ → Ω → ℝ) (K : ℕ)
     (hmart : ∀ k < K, ∀ φ : (Fin k → ℝ) → ℂ, ∑ ω, φ (fun j => X j ω) * (X k ω : ℂ) = 0)
-    (t c σ2 δ C0 : ℝ) (hσ : 0 ≤ σ2) (hδ : 0 < δ) (hc0 : 0 ≤ c) (hc : ∀ k < K, ∀ ω, |X k ω| ≤ c)
-    (hC : ∀ ω, ∑ k ∈ range K, X k ω ^ 2 ≤ C0) :
+    (t c σ2 δ : ℝ) (hσ : 0 ≤ σ2) (hδ : 0 < δ) (hc0 : 0 ≤ c) (hc : ∀ k < K, ∀ ω, |X k ω| ≤ c) :
     ‖(∑ ω, Complex.exp (((t * ∑ k ∈ range K, X k ω : ℝ) : ℂ) * I)) / (Fintype.card Ω : ℂ)
         - ((Real.exp (-(t ^ 2 * σ2 / 2)) : ℝ) : ℂ)‖
       ≤ 2 * (((∑ ω, |∑ k ∈ range K, X k ω ^ 2 - σ2|) / Fintype.card Ω) / δ)
         + 2 * |t| ^ 3 * c * (σ2 + δ + c ^ 2)
         + Real.exp (t ^ 2 * (δ + c ^ 2) / 2) * (t ^ 2 / 2)
-          * ((∑ ω, |∑ k ∈ range K, X k ω ^ 2 - σ2|) / Fintype.card Ω
-            + C0 * (((∑ ω, |∑ k ∈ range K, X k ω ^ 2 - σ2|) / Fintype.card Ω) / δ)) := by
+          * ((∑ ω, |∑ k ∈ range K, X k ω ^ 2 - σ2|) / Fintype.card Ω) := by
   set N : ℝ := (Fintype.card Ω : ℝ) with hN
   have hNpos : (0 : ℝ) < N := by rw [hN]; exact_mod_cast Fintype.card_pos
   set lam := σ2 + δ with hlam
@@ -228,26 +242,16 @@ theorem charFun_bound_stopped [Nonempty Ω] (X : ℕ → Ω → ℝ) (K : ℕ)
     · refine (norm_sub_le _ _).trans ?_
       rw [norm_exp_mul_I, norm_exp_mul_I]
       linarith [hbad ω h]
-  have hQYdiff : ∀ ω, |QY ω - σ2| ≤ |Q ω - σ2| + C0 * (|Q ω - σ2| / δ) := by
+  have hQYdiff : ∀ ω, |QY ω - σ2| ≤ |Q ω - σ2| := by
     intro ω
     by_cases h : Q ω ≤ lam
     · have : QY ω = Q ω := by
         simp only [hQY, hQ]
         exact sum_congr rfl (fun k hk => by rw [show Y k ω = X k ω from stopX_eq X lam K ω h k (mem_range.mp hk)])
       rw [this]
-      have : 0 ≤ C0 * (|Q ω - σ2| / δ) := by
-        have : 0 ≤ C0 := le_trans (hQ0 ω) (hC ω)
-        positivity
-      linarith
-    · have h1 := hbad ω h
-      have hle : QY ω ≤ Q ω := stopQ_le_Q X lam K ω
-      have hQY0 : 0 ≤ QY ω := sum_nonneg (fun k _ => sq_nonneg _)
-      have hCQ := hC ω
-      have : |QY ω - σ2| ≤ |Q ω - σ2| + Q ω := by
-        rw [abs_le]; constructor <;> cases abs_cases (Q ω - σ2) <;> linarith
-      have : Q ω ≤ C0 * (|Q ω - σ2| / δ) := by
-        have : 0 ≤ C0 := le_trans (hQ0 ω) hCQ
-        nlinarith
+    · have hle : QY ω ≤ Q ω := stopQ_le_Q X lam K ω
+      have hgt : lam < QY ω := stopQ_gt X lam ω K (not_le.mp h)
+      rw [abs_of_nonneg (by linarith), abs_of_nonneg (by linarith)]
       linarith
   -- assemble
   have hNc : (N : ℂ) ≠ 0 := by exact_mod_cast hNpos.ne'
@@ -268,15 +272,12 @@ theorem charFun_bound_stopped [Nonempty Ω] (X : ℕ → Ω → ℝ) (K : ℕ)
     calc _ ≤ ∑ ω, 2 * (|Q ω - σ2| / δ) := sum_le_sum (fun ω _ => hcmp ω)
       _ = 2 * (ε / δ) * N := by
         rw [hε, ← mul_sum, ← sum_div]; field_simp
-  have hEY : (∑ ω, |QY ω - σ2|) / N ≤ ε + C0 * (ε / δ) := by
-    rw [div_le_iff₀ hNpos]
-    calc _ ≤ ∑ ω, (|Q ω - σ2| + C0 * (|Q ω - σ2| / δ)) := sum_le_sum (fun ω _ => hQYdiff ω)
-      _ = (ε + C0 * (ε / δ)) * N := by
-        rw [sum_add_distrib, ← mul_sum, ← sum_div, hε]; field_simp
+  have hEY : (∑ ω, |QY ω - σ2|) / N ≤ ε :=
+    div_le_div_of_nonneg_right (sum_le_sum (fun ω _ => hQYdiff ω)) hNpos.le
   have hB : ‖(∑ ω, Complex.exp (((t * ∑ k ∈ range K, Y k ω : ℝ) : ℂ) * I)) / (Fintype.card Ω : ℂ)
           - ((Real.exp (-(t ^ 2 * σ2 / 2)) : ℝ) : ℂ)‖
       ≤ 2 * |t| ^ 3 * c * (σ2 + δ + c ^ 2)
-        + Real.exp (t ^ 2 * (δ + c ^ 2) / 2) * (t ^ 2 / 2) * (ε + C0 * (ε / δ)) := by
+        + Real.exp (t ^ 2 * (δ + c ^ 2) / 2) * (t ^ 2 / 2) * ε := by
     refine hsharp.trans ?_
     have e1 : σ2 + (δ + c ^ 2) = σ2 + δ + c ^ 2 := by ring
     rw [e1]

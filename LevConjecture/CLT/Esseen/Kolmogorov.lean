@@ -4,12 +4,12 @@ import LevConjecture.CLT.Esseen.Smoothing
 # Esseen-type smoothing, part 3: a Kolmogorov-distance bound from a characteristic-function rate
 
 If a probability measure `ν` on `ℝ` satisfies `|φ_ν(t) - 1| ≤ √n |t|` and
-`|φ_ν(t) - e^{-st²/2}| ≤ K (1+|t|)³ n^{-1/10}` for `|t| ≤ n^{1/40}`, where `0 < s ≤ 1` and
-`n ≥ 3`, then `sup_x |F_ν(x) - F_{N(0,s)}(x)| ≤ (12 + 32K + 6/√s) n^{-1/40} log n`
+`|φ_ν(t) - e^{-st²/2}| ≤ K (1+|t|)³ n^{-4a}` for `|t| ≤ n^a`, where `0 < a ≤ 1/4`, `0 < s ≤ 1` and
+`n ≥ 3`, then `sup_x |F_ν(x) - F_{N(0,s)}(x)| ≤ (12 + 32K + 6/√s) n^{-a} log n`
 (`kolmogorov_of_charFun`).
 
-The proof applies `Esseen.smoothing_ineq` with smoothing variance `v = (n^{-1/40} log n)²` and
-splits the integral at `|t| = 1/n` and `|t| = T = n^{1/40}`.
+The proof applies `Esseen.smoothing_ineq` with smoothing variance `v = (n^{-a} log n)²` and
+splits the integral at `|t| = 1/n` and `|t| = T = n^a`.
 
 This file depends only on Mathlib.
 -/
@@ -45,13 +45,13 @@ theorem norm_charFun_gauss_sub_one (s : ℝ≥0) (hs1 : (s : ℝ) ≤ 1) {t : �
 set_option maxHeartbeats 2000000 in
 /-- **Kolmogorov distance from a characteristic-function rate.** -/
 theorem kolmogorov_of_charFun (ν : Measure ℝ) [IsProbabilityMeasure ν] (s : ℝ≥0) (hs : s ≠ 0)
-    (hs1 : (s : ℝ) ≤ 1) (n K : ℝ) (hn : 3 ≤ n) (hK : 0 ≤ K)
+    (hs1 : (s : ℝ) ≤ 1) (a : ℝ) (ha : 0 < a) (ha1 : a ≤ 1 / 4) (n K : ℝ) (hn : 3 ≤ n) (hK : 0 ≤ K)
     (hsmall : ∀ t, ‖charFun ν t - 1‖ ≤ √n * |t|)
-    (hrate : ∀ t, |t| ≤ n ^ ((1 : ℝ) / 40) →
-      ‖charFun ν t - charFun (gaussianReal 0 s) t‖ ≤ K * (1 + |t|) ^ 3 * n ^ (-(1 : ℝ) / 10))
+    (hrate : ∀ t, |t| ≤ n ^ a →
+      ‖charFun ν t - charFun (gaussianReal 0 s) t‖ ≤ K * (1 + |t|) ^ 3 * n ^ (-(4 * a)))
     (x : ℝ) :
     |cdf ν x - cdf (gaussianReal 0 s) x|
-      ≤ (12 + 32 * K + 6 / √(s : ℝ)) * (n ^ (-(1 : ℝ) / 40) * Real.log n) := by
+      ≤ (12 + 32 * K + 6 / √(s : ℝ)) * (n ^ (-a) * Real.log n) := by
   have hn0 : 0 < n := by linarith
   have hn1 : 1 ≤ n := by linarith
   set L := Real.log n with hL
@@ -59,15 +59,15 @@ theorem kolmogorov_of_charFun (ν : Measure ℝ) [IsProbabilityMeasure ν] (s : 
     rw [hL, Real.le_log_iff_exp_le hn0]
     have := Real.exp_one_lt_d9
     linarith
-  set T := n ^ ((1 : ℝ) / 40) with hT
-  set w := n ^ (-(1 : ℝ) / 40) * L with hw
+  set T := n ^ a with hT
+  set w := n ^ (-a) * L with hw
   set ε := 1 / n with hε
-  have hT1 : 1 ≤ T := Real.one_le_rpow hn1 (by norm_num)
+  have hT1 : 1 ≤ T := Real.one_le_rpow hn1 ha.le
   have hTpos : 0 < T := by linarith
-  have hnw : 0 < n ^ (-(1 : ℝ) / 40) := Real.rpow_pos_of_pos hn0 _
+  have hnw : 0 < n ^ (-a) := Real.rpow_pos_of_pos hn0 _
   have hwpos : 0 < w := by positivity
   have hTw : T * w = L := by
-    rw [hT, hw, ← mul_assoc, ← Real.rpow_add hn0]; norm_num
+    rw [hT, hw, ← mul_assoc, ← Real.rpow_add hn0, add_neg_cancel, Real.rpow_zero, one_mul]
   have hε0 : 0 < ε := by positivity
   have hε1 : ε ≤ 1 := by rw [hε, div_le_one hn0]; exact hn1
   have hεT : ε ≤ T := hε1.trans hT1
@@ -82,7 +82,7 @@ theorem kolmogorov_of_charFun (ν : Measure ℝ) [IsProbabilityMeasure ν] (s : 
   set D : ℝ → ℂ := fun t => charFun ν t - charFun (gaussianReal 0 s) t with hD
   set f : ℝ → ℝ := fun t => gk v t * ‖D t‖ / |t| with hf
   set c1 := √n + 1 with hc1
-  set A2 := K * (1 + T) ^ 3 * n ^ (-(1 : ℝ) / 10) with hA2
+  set A2 := K * (1 + T) ^ 3 * n ^ (-(4 * a)) with hA2
   set S := (fun t : ℝ => |t|) ⁻¹' Icc ε T with hS
   set k1 : ℝ → ℝ := (Icc (-ε) ε).indicator (fun _ => c1) with hk1
   set k2 : ℝ → ℝ := S.indicator (fun t => A2 * |t|⁻¹) with hk2
@@ -132,7 +132,7 @@ theorem kolmogorov_of_charFun (ν : Measure ℝ) [IsProbabilityMeasure ν] (s : 
         exact ⟨h1.le, h2⟩
       have hDle : ‖D t‖ ≤ A2 := by
         have := hrate t h2
-        calc ‖D t‖ ≤ K * (1 + |t|) ^ 3 * n ^ (-(1 : ℝ) / 10) := this
+        calc ‖D t‖ ≤ K * (1 + |t|) ^ 3 * n ^ (-(4 * a)) := this
           _ ≤ A2 := by
             rw [hA2]
             have : (1 + |t|) ^ 3 ≤ (1 + T) ^ 3 := by
@@ -241,8 +241,8 @@ theorem kolmogorov_of_charFun (ν : Measure ℝ) [IsProbabilityMeasure ν] (s : 
     simp only [Pi.add_apply] at h1 h2 hmono
     linarith
   -- estimating the pieces
-  have hP : n ^ (-(1 : ℝ) / 40) * L = w := rfl
-  have e1 : c1 * (2 * ε) ≤ 4 * (n ^ (-(1 : ℝ) / 40) * L) := by
+  have hP : n ^ (-a) * L = w := rfl
+  have e1 : c1 * (2 * ε) ≤ 4 * (n ^ (-a) * L) := by
     have hsq : 1 ≤ √n := by rw [Real.one_le_sqrt]; exact hn1
     have hsqpos : 0 < √n := by linarith
     have hnn : n = √n * √n := (Real.mul_self_sqrt hn0.le).symm
@@ -250,38 +250,39 @@ theorem kolmogorov_of_charFun (ν : Measure ℝ) [IsProbabilityMeasure ν] (s : 
       rw [hc1, hε, le_div_iff₀ hsqpos]
       rw [show (√n + 1) * (2 * (1 / n)) * √n = 2 * (√n + 1) * √n / n by ring, div_le_iff₀ hn0]
       nlinarith
-    have h2 : 1 / √n ≤ n ^ (-(1 : ℝ) / 40) := by
+    have h2 : 1 / √n ≤ n ^ (-a) := by
       rw [Real.sqrt_eq_rpow, one_div, ← Real.rpow_neg hn0.le]
-      exact Real.rpow_le_rpow_of_exponent_le hn1 (by norm_num)
+      exact Real.rpow_le_rpow_of_exponent_le hn1 (by linarith)
     calc c1 * (2 * ε) ≤ 4 / √n := h1
       _ = 4 * (1 / √n) := by ring
-      _ ≤ 4 * (n ^ (-(1 : ℝ) / 40) * 1) := by rw [mul_one]; gcongr
-      _ ≤ 4 * (n ^ (-(1 : ℝ) / 40) * L) := by gcongr
-  have e2 : 2 * A2 * Real.log (T / ε) ≤ 32 * K * (n ^ (-(1 : ℝ) / 40) * L) := by
+      _ ≤ 4 * (n ^ (-a) * 1) := by rw [mul_one]; gcongr
+      _ ≤ 4 * (n ^ (-a) * L) := by gcongr
+  have e2 : 2 * A2 * Real.log (T / ε) ≤ 32 * K * (n ^ (-a) * L) := by
     have hlog : Real.log (T / ε) ≤ 2 * L := by
       rw [hε, div_div_eq_mul_div, div_one, Real.log_mul hTpos.ne' hn0.ne', hT,
         Real.log_rpow hn0]
       rw [← hL]; nlinarith
     have hT3 : (1 + T) ^ 3 ≤ 8 * T ^ 3 := by nlinarith [sq_nonneg T]
-    have hTpow : T ^ 3 * n ^ (-(1 : ℝ) / 10) = n ^ (-(1 : ℝ) / 40) := by
+    have hTpow : T ^ 3 * n ^ (-(4 * a)) = n ^ (-a) := by
       rw [hT, ← Real.rpow_natCast, ← Real.rpow_mul hn0.le, ← Real.rpow_add hn0]
-      norm_num
+      congr 1; push_cast; ring
     have hlog0 : 0 ≤ Real.log (T / ε) := Real.log_nonneg (by rw [le_div_iff₀ hε0]; linarith)
-    have hn10 : 0 ≤ n ^ (-(1 : ℝ) / 10) := (Real.rpow_pos_of_pos hn0 _).le
+    have hn10 : 0 ≤ n ^ (-(4 * a)) := (Real.rpow_pos_of_pos hn0 _).le
     calc 2 * A2 * Real.log (T / ε)
-        ≤ 2 * (K * (8 * T ^ 3) * n ^ (-(1 : ℝ) / 10)) * (2 * L) := by
+        ≤ 2 * (K * (8 * T ^ 3) * n ^ (-(4 * a))) * (2 * L) := by
           rw [hA2]; gcongr
-      _ = 32 * K * ((T ^ 3 * n ^ (-(1 : ℝ) / 10)) * L) := by ring
+      _ = 32 * K * ((T ^ 3 * n ^ (-(4 * a))) * L) := by ring
       _ = _ := by rw [hTpow]
-  have e3 : B3 * √(π / ((v : ℝ) / 4)) ≤ 8 * (n ^ (-(1 : ℝ) / 40) * L) := by
+  have e3 : B3 * √(π / ((v : ℝ) / 4)) ≤ 8 * (n ^ (-a) * L) := by
     have hvT : (v : ℝ) * T ^ 2 = L ^ 2 := by rw [hvv, ← hTw]; ring
     have hsq : √(π / ((v : ℝ) / 4)) = 2 * √π / w := by
       have h4 : (v : ℝ) / 4 = (w / 2) ^ 2 := by rw [hvv]; ring
       rw [Real.sqrt_div' π (by positivity), h4, Real.sqrt_sq (by positivity)]
       field_simp
-    have hexp : Real.exp (-((v : ℝ) * T ^ 2 / 4)) ≤ n ^ (-(1 : ℝ) / 40) := by
+    have hexp : Real.exp (-((v : ℝ) * T ^ 2 / 4)) ≤ n ^ (-a) := by
       rw [hvT, Real.rpow_def_of_pos hn0, ← hL]
       apply Real.exp_le_exp.mpr
+      have : a * L ≤ 1 / 4 * L := mul_le_mul_of_nonneg_right ha1 (by linarith)
       nlinarith
     have hpi : √π ≤ 2 := by
       have h := Real.sqrt_le_sqrt (show π ≤ 2 ^ 2 by nlinarith [Real.pi_lt_four])
@@ -291,11 +292,11 @@ theorem kolmogorov_of_charFun (ν : Measure ℝ) [IsProbabilityMeasure ν] (s : 
         = 4 * √π * Real.exp (-((v : ℝ) * T ^ 2 / 4)) / L := by
       rw [← hTw]; field_simp; norm_num
     rw [e, div_le_iff₀ (by linarith)]
-    have hpow0 : 0 ≤ n ^ (-(1 : ℝ) / 40) := hnw.le
+    have hpow0 : 0 ≤ n ^ (-a) := hnw.le
     have hexp0 : 0 ≤ Real.exp (-((v : ℝ) * T ^ 2 / 4)) := (Real.exp_pos _).le
-    calc 4 * √π * Real.exp (-((v : ℝ) * T ^ 2 / 4)) ≤ 4 * 2 * n ^ (-(1 : ℝ) / 40) := by
+    calc 4 * √π * Real.exp (-((v : ℝ) * T ^ 2 / 4)) ≤ 4 * 2 * n ^ (-a) := by
           gcongr
-      _ ≤ 8 * (n ^ (-(1 : ℝ) / 40) * L) * L := by
+      _ ≤ 8 * (n ^ (-a) * L) * L := by
           have : 1 ≤ L * L := by nlinarith
           nlinarith
   -- assemble
@@ -303,17 +304,17 @@ theorem kolmogorov_of_charFun (ν : Measure ℝ) [IsProbabilityMeasure ν] (s : 
   have hI0 : 0 ≤ ∫ t, f t := integral_nonneg hf0
   have hpi : 2 * π⁻¹ ≤ 1 := by
     rw [← div_eq_mul_inv, div_le_one Real.pi_pos]; linarith [Real.pi_gt_three]
-  have hsmooth : 6 * √(v : ℝ) / √(s : ℝ) = 6 / √(s : ℝ) * (n ^ (-(1 : ℝ) / 40) * L) := by
+  have hsmooth : 6 * √(v : ℝ) / √(s : ℝ) = 6 / √(s : ℝ) * (n ^ (-a) * L) := by
     rw [hsqv, hP]; ring
-  have hP0 : 0 ≤ n ^ (-(1 : ℝ) / 40) * L := by positivity
+  have hP0 : 0 ≤ n ^ (-a) * L := by positivity
   calc |cdf ν x - cdf (gaussianReal 0 s) x|
       ≤ 2 * (π⁻¹ * ∫ t, f t) + 6 * √(v : ℝ) / √(s : ℝ) := hsm
-    _ ≤ (∫ t, f t) + 6 / √(s : ℝ) * (n ^ (-(1 : ℝ) / 40) * L) := by
+    _ ≤ (∫ t, f t) + 6 / √(s : ℝ) * (n ^ (-a) * L) := by
         rw [hsmooth]
         have : 2 * (π⁻¹ * ∫ t, f t) ≤ ∫ t, f t := by
           rw [← mul_assoc]; nlinarith
         linarith
-    _ ≤ (4 + 32 * K + 8) * (n ^ (-(1 : ℝ) / 40) * L) + 6 / √(s : ℝ) * (n ^ (-(1 : ℝ) / 40) * L) := by
+    _ ≤ (4 + 32 * K + 8) * (n ^ (-a) * L) + 6 / √(s : ℝ) * (n ^ (-a) * L) := by
         linarith
     _ = _ := by ring
 
