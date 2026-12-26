@@ -21,11 +21,11 @@ jobs:
           lake env lean LevConjecture/Audit.lean | tee audit_lev.txt
           test "$(grep -c 'depends on axioms' audit_lev.txt)" -eq 40
           test "$(grep -c '\[propext, Classical.choice, Quot.sound\]' audit_lev.txt)" -eq 40
-      - name: Axiom audit (CLT paper, 102 results)
+      - name: Axiom audit (CLT paper, 104 results)
         run: |
           lake env lean LevConjecture/CLT/Audit.lean | tee audit_clt.txt
-          test "$(grep -c 'depends on axioms' audit_clt.txt)" -eq 102
-          test "$(grep -c '\[propext, Classical.choice, Quot.sound\]' audit_clt.txt)" -eq 102
+          test "$(grep -c 'depends on axioms' audit_clt.txt)" -eq 104
+          test "$(grep -c '\[propext, Classical.choice, Quot.sound\]' audit_clt.txt)" -eq 104
       - name: No sorry
         run: |
           ! grep -rn --include=*.lean -w 'sorry' LevConjecture MartingaleCLT
