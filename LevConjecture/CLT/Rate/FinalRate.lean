@@ -9,7 +9,7 @@ import MartingaleCLT.Stopped
   (`c = ⌈log(n+1)⌉`), so `E B² = n^{o(1)}`.
 * `clt_rate`: for every `ε > 0` there is a constant `C` such that for every finite abelian group `G`
   of order `n` and every real `t`,
-  `‖φ_n(t) - e^{-σ²t²/2}‖ ≤ C (1 + |t|)³ n^{-1/2+ε}`,
+  `‖φ_n(t) - e^{-σ²t²/2}‖ ≤ C (1 + |t|)² n^{-1/2+ε}`,
   where `φ_n` is the characteristic function of `(N - n(1 - (1 - 1/n)^n)) / √n`.
 -/
 
@@ -136,14 +136,14 @@ set_option maxHeartbeats 3200000 in
 /-- **A rate of convergence in the central limit theorem.** For every `ε > 0` there is a constant
 `C` such that for every finite abelian group `G` of order `n` and every real `t`, the characteristic
 function of `(N - n(1 - (1 - 1/n)^n))/√n` differs from that of `𝒩(0, e⁻¹ - 2e⁻²)` by at most
-`C (1 + |t|)³ n^{-1/2+ε}`. -/
+`C (1 + |t|)² n^{-1/2+ε}`. -/
 theorem clt_rate (ε : ℝ) (hε : 0 < ε) : ∃ C : ℝ, ∀ (G : Type) [AddCommGroup G] [Fintype G]
     [DecidableEq G] (t : ℝ),
     ‖charFun ((uniformOn (Set.univ : Set (Fin (Fintype.card G) ≃ G))).map
         (fun σ : Fin (Fintype.card G) ≃ G =>
           ((Ndist (σ : Fin (Fintype.card G) → G) : ℝ) - cN (Fintype.card G)) / Real.sqrt (Fintype.card G))) t
       - ((Real.exp (-(t ^ 2 * sig2 / 2)) : ℝ) : ℂ)‖
-      ≤ C * (1 + |t|) ^ 3 * (Fintype.card G : ℝ) ^ (-(1 : ℝ) / 2 + ε) := by
+      ≤ C * (1 + |t|) ^ 2 * (Fintype.card G : ℝ) ^ (-(1 : ℝ) / 2 + ε) := by
   by_cases hε2 : 1 / 2 ≤ ε
   · -- nothing to prove
     refine ⟨2, fun G _ _ _ t => ?_⟩
@@ -154,13 +154,13 @@ theorem clt_rate (ε : ℝ) (hε : 0 < ε) : ∃ C : ℝ, ∀ (G : Type) [AddCom
     rw [MartingaleCLT.charFun_uniformOn_map]
     refine (norm_avg_exp_sub_le _ t).trans ?_
     have h1 : (1 : ℝ) ≤ (n : ℝ) ^ (-(1 : ℝ) / 2 + ε) := Real.one_le_rpow hn1 (by linarith)
-    have h2 : (1 : ℝ) ≤ (1 + |t|) ^ 3 := one_le_pow₀ (by linarith [abs_nonneg t])
+    have h2 : (1 : ℝ) ≤ (1 + |t|) ^ 2 := one_le_pow₀ (by linarith [abs_nonneg t])
     nlinarith
   push_neg at hε2
   obtain ⟨NB, hB⟩ := B_rate (2 * ε) (by linarith)
   obtain ⟨NQ, hQ⟩ := ((quad_rate ε hε hε2.le).and (eventually_ge_atTop 1)).exists_forall_of_atTop
   set N := max (max NB NQ) 2 with hNdef
-  refine ⟨max 18 (2 * (N : ℝ) ^ ((1 : ℝ) / 2)), fun G _ _ _ t => ?_⟩
+  refine ⟨max 38 (2 * (N : ℝ) ^ ((1 : ℝ) / 2)), fun G _ _ _ t => ?_⟩
   set n := Fintype.card G with hndef
   have hn1 : 1 ≤ n := Fintype.card_pos
   have hN : (0 : ℝ) < n := by exact_mod_cast hn1
@@ -170,11 +170,11 @@ theorem clt_rate (ε : ℝ) (hε : 0 < ε) : ∃ C : ℝ, ∀ (G : Type) [AddCom
   have hord : (0 : ℝ) < Fintype.card (Fin n ≃ G) := by exact_mod_cast Fintype.card_pos
   rw [MartingaleCLT.charFun_uniformOn_map]
   have ha := abs_nonneg t
-  have ht3 : (1 : ℝ) ≤ (1 + |t|) ^ 3 := one_le_pow₀ (by linarith)
+  have ht3 : (1 : ℝ) ≤ (1 + |t|) ^ 2 := one_le_pow₀ (by linarith)
   have hrp0 : 0 < (n : ℝ) ^ (-(1 : ℝ) / 2 + ε) := Real.rpow_pos_of_pos hN _
   have hrp1 : (n : ℝ) ^ (-(1 : ℝ) / 2) ≤ (n : ℝ) ^ (-(1 : ℝ) / 2 + ε) :=
     Real.rpow_le_rpow_of_exponent_le hN1 (by linarith)
-  have hC18 : (18 : ℝ) ≤ max 18 (2 * (N : ℝ) ^ ((1 : ℝ) / 2)) := le_max_left _ _
+  have hC38 : (38 : ℝ) ≤ max 38 (2 * (N : ℝ) ^ ((1 : ℝ) / 2)) := le_max_left _ _
   by_cases hsmall : n < N
   · -- small `n`: both terms have modulus at most `1`
     refine (norm_avg_exp_sub_le _ t).trans ?_
@@ -186,11 +186,11 @@ theorem clt_rate (ε : ℝ) (hε : 0 < ε) : ∃ C : ℝ, ∀ (G : Type) [AddCom
         rw [← Real.rpow_add (by linarith)]; norm_num
       have h5 : 0 ≤ (N : ℝ) ^ ((1 : ℝ) / 2) := Real.rpow_nonneg (by linarith) _
       nlinarith
-    have hC : 2 * (N : ℝ) ^ ((1 : ℝ) / 2) ≤ max 18 (2 * (N : ℝ) ^ ((1 : ℝ) / 2)) := le_max_right _ _
+    have hC : 2 * (N : ℝ) ^ ((1 : ℝ) / 2) ≤ max 38 (2 * (N : ℝ) ^ ((1 : ℝ) / 2)) := le_max_right _ _
     have h5 : 0 ≤ (N : ℝ) ^ ((1 : ℝ) / 2) := Real.rpow_nonneg (by linarith) _
     calc (2 : ℝ) ≤ 2 * ((N : ℝ) ^ ((1 : ℝ) / 2) * (n : ℝ) ^ (-(1 : ℝ) / 2)) := by linarith
       _ = 2 * (N : ℝ) ^ ((1 : ℝ) / 2) * 1 * (n : ℝ) ^ (-(1 : ℝ) / 2) := by ring
-      _ ≤ max 18 (2 * (N : ℝ) ^ ((1 : ℝ) / 2)) * (1 + |t|) ^ 3 * (n : ℝ) ^ (-(1 : ℝ) / 2 + ε) := by
+      _ ≤ max 38 (2 * (N : ℝ) ^ ((1 : ℝ) / 2)) * (1 + |t|) ^ 2 * (n : ℝ) ^ (-(1 : ℝ) / 2 + ε) := by
           gcongr
   push_neg at hsmall
   by_cases htbig : Real.sqrt n < |t|
@@ -200,10 +200,10 @@ theorem clt_rate (ε : ℝ) (hε : 0 < ε) : ∃ C : ℝ, ∀ (G : Type) [AddCom
     have h4 : (n : ℝ) ^ ((1 : ℝ) / 2) * (n : ℝ) ^ (-(1 : ℝ) / 2) = 1 := by
       rw [← Real.rpow_add hN]; norm_num
     have h5 : 0 < (n : ℝ) ^ (-(1 : ℝ) / 2) := Real.rpow_pos_of_pos hN _
-    have h6 : |t| ≤ (1 + |t|) ^ 3 := by nlinarith [pow_nonneg ha 3, pow_nonneg ha 2]
-    have h7 : 1 ≤ (1 + |t|) ^ 3 * (n : ℝ) ^ (-(1 : ℝ) / 2 + ε) := by
+    have h6 : |t| ≤ (1 + |t|) ^ 2 := by nlinarith [pow_nonneg ha 2]
+    have h7 : 1 ≤ (1 + |t|) ^ 2 * (n : ℝ) ^ (-(1 : ℝ) / 2 + ε) := by
       calc (1 : ℝ) = (n : ℝ) ^ ((1 : ℝ) / 2) * (n : ℝ) ^ (-(1 : ℝ) / 2) := h4.symm
-        _ ≤ (1 + |t|) ^ 3 * (n : ℝ) ^ (-(1 : ℝ) / 2 + ε) :=
+        _ ≤ (1 + |t|) ^ 2 * (n : ℝ) ^ (-(1 : ℝ) / 2 + ε) :=
             mul_le_mul (hsn.trans h6) hrp1 h5.le (by positivity)
     rw [mul_assoc]; nlinarith
   push_neg at htbig
@@ -296,19 +296,13 @@ theorem clt_rate (ε : ℝ) (hε : 0 < ε) : ∃ C : ℝ, ∀ (G : Type) [AddCom
   have htδ : t ^ 2 * δ ≤ 1 := by rw [hδ, mul_one_div, div_le_one (by positivity)]; linarith
   have hst := MartingaleCLT.charFun_bound_stopped (fun k (σ : Fin n ≃ G) => Xm σ k) n
     (fun k hk φ => Xm_mart k hk φ) t (1 / Real.sqrt n) sig2 δ sig2_nonneg hδ0 (by positivity)
-    (fun k hk σ => abs_Xm_le σ k hk)
+    (fun k hk σ => abs_Xm_le σ k hk) (by
+      rw [mul_one_div, div_le_one (Real.sqrt_pos.mpr hN)]; exact htbig)
   simp_rw [sum_Xm, sum_Xm_sq] at hst
   set q := (∑ σ : Fin n ≃ G, |Qv (σ : Fin n → G) - sig2|) / (Fintype.card (Fin n ≃ G) : ℝ) with hqdef
   have hq0 : 0 ≤ q := by positivity
-  have hsig1 : sig2 ≤ 1 := by
-    unfold sig2
-    have := Real.exp_pos (-2)
-    have : Real.exp (-1) ≤ 1 := Real.exp_le_one_iff.mpr (by norm_num)
-    linarith
   have hc2 : (1 / Real.sqrt n) ^ 2 = 1 / n := by
     rw [div_pow, one_pow, Real.sq_sqrt hN.le]
-  have hc2' : (1 / Real.sqrt n) ^ 2 ≤ 1 := by
-    rw [hc2, div_le_one hN]; exact hN1
   have hexp : Real.exp (t ^ 2 * (δ + (1 / Real.sqrt n) ^ 2) / 2) ≤ 3 := by
     have harg : t ^ 2 * (δ + (1 / Real.sqrt n) ^ 2) / 2 ≤ 1 := by
       rw [hc2]
@@ -317,44 +311,35 @@ theorem clt_rate (ε : ℝ) (hε : 0 < ε) : ∃ C : ℝ, ∀ (G : Type) [AddCom
     exact (Real.exp_le_exp.mpr harg).trans exp_one_le_three
   have hM : ‖(∑ σ : Fin n ≃ G, Complex.exp (((t * (Mpart (σ : Fin n → G) / Real.sqrt n) : ℝ) : ℂ) * I))
         / (Fintype.card (Fin n ≃ G) : ℂ) - ((Real.exp (-(t ^ 2 * sig2 / 2)) : ℝ) : ℂ)‖
-      ≤ 2 * (1 + t ^ 2) * y + 18 * |t| ^ 3 * y + 3 / 2 * t ^ 2 * y := by
+      ≤ 2 * (1 + t ^ 2) * y + 72 * |t| * y + 3 / 2 * t ^ 2 * y := by
     refine hst.trans ?_
     have hA : 2 * (q / δ) ≤ 2 * (1 + t ^ 2) * y := by
       rw [hδ, div_div_eq_mul_div, div_one]; nlinarith
-    have hB2 : 2 * |t| ^ 3 * (1 / Real.sqrt n) * (sig2 + δ + (1 / Real.sqrt n) ^ 2) ≤ 18 * |t| ^ 3 * y := by
-      have h3 : sig2 + δ + (1 / Real.sqrt n) ^ 2 ≤ 3 := by linarith
-      calc 2 * |t| ^ 3 * (1 / Real.sqrt n) * (sig2 + δ + (1 / Real.sqrt n) ^ 2)
-          ≤ 2 * |t| ^ 3 * (3 * y) * 3 := by
-            have hpos : 0 ≤ sig2 + δ + (1 / Real.sqrt n) ^ 2 := by have := sig2_nonneg; positivity
-            gcongr
-        _ = 18 * |t| ^ 3 * y := by ring
-    have hC : Real.exp (t ^ 2 * (δ + (1 / Real.sqrt n) ^ 2) / 2) * (t ^ 2 / 2) * q
-        ≤ 3 / 2 * t ^ 2 * y := by
-      calc Real.exp (t ^ 2 * (δ + (1 / Real.sqrt n) ^ 2) / 2) * (t ^ 2 / 2) * q
-          ≤ 3 * (t ^ 2 / 2) * y := by gcongr
-        _ = 3 / 2 * t ^ 2 * y := by ring
+    have hB2 : Real.exp (t ^ 2 * (δ + (1 / Real.sqrt n) ^ 2) / 2) * (8 * |t| * (1 / Real.sqrt n) + t ^ 2 / 2 * q)
+        ≤ 72 * |t| * y + 3 / 2 * t ^ 2 * y := by
+      calc _ ≤ 3 * (8 * |t| * (3 * y) + t ^ 2 / 2 * y) := by gcongr
+        _ = _ := by ring
     linarith
   -- assemble
   have htot : ‖(∑ σ : Fin n ≃ G, Complex.exp (((t * (((Ndist (σ : Fin n → G) : ℝ) - cN n) / Real.sqrt n) : ℝ) : ℂ) * I))
         / (Fintype.card (Fin n ≃ G) : ℂ) - ((Real.exp (-(t ^ 2 * sig2 / 2)) : ℝ) : ℂ)‖
-      ≤ 3 * |t| * y + (2 * (1 + t ^ 2) * y + 18 * |t| ^ 3 * y + 3 / 2 * t ^ 2 * y) := by
+      ≤ 3 * |t| * y + (2 * (1 + t ^ 2) * y + 72 * |t| * y + 3 / 2 * t ^ 2 * y) := by
     refine (norm_sub_le_norm_sub_add_norm_sub _
       ((∑ σ : Fin n ≃ G, Complex.exp (((t * (Mpart (σ : Fin n → G) / Real.sqrt n) : ℝ) : ℂ) * I))
         / (Fintype.card (Fin n ≃ G) : ℂ)) _).trans ?_
     exact add_le_add hAB hM
   refine htot.trans ?_
-  have hpoly : 3 * |t| * y + (2 * (1 + t ^ 2) * y + 18 * |t| ^ 3 * y + 3 / 2 * t ^ 2 * y)
-      ≤ 18 * (1 + |t|) ^ 3 * y := by
+  have hpoly : 3 * |t| * y + (2 * (1 + t ^ 2) * y + 72 * |t| * y + 3 / 2 * t ^ 2 * y)
+      ≤ 38 * (1 + |t|) ^ 2 * y := by
     have : t ^ 2 = |t| ^ 2 := (sq_abs t).symm
     rw [this]
-    have hexpand : (1 + |t|) ^ 3 = 1 + 3 * |t| + 3 * |t| ^ 2 + |t| ^ 3 := by ring
+    have hexpand : (1 + |t|) ^ 2 = 1 + 2 * |t| + |t| ^ 2 := by ring
     rw [hexpand]
     have h2 : 0 ≤ |t| ^ 2 * y := by positivity
-    have h3 : 0 ≤ |t| ^ 3 * y := by positivity
     have h1 : 0 ≤ |t| * y := by positivity
     nlinarith
-  calc _ ≤ 18 * (1 + |t|) ^ 3 * y := hpoly
-    _ ≤ max 18 (2 * (N : ℝ) ^ ((1 : ℝ) / 2)) * (1 + |t|) ^ 3 * (n : ℝ) ^ (-(1 : ℝ) / 2 + ε) := by
+  calc _ ≤ 38 * (1 + |t|) ^ 2 * y := hpoly
+    _ ≤ max 38 (2 * (N : ℝ) ^ ((1 : ℝ) / 2)) * (1 + |t|) ^ 2 * (n : ℝ) ^ (-(1 : ℝ) / 2 + ε) := by
         gcongr
 
 end CLT

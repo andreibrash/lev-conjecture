@@ -4,7 +4,7 @@ import LevConjecture.CLT.Esseen.Smoothing
 # Esseen-type smoothing, part 3: a Kolmogorov-distance bound from a characteristic-function rate
 
 If a probability measure `ν` on `ℝ` satisfies `|φ_ν(t) - 1| ≤ √n |t|` and
-`|φ_ν(t) - e^{-st²/2}| ≤ K (1+|t|)³ n^{-4a}` for `|t| ≤ n^a`, where `0 < a ≤ 1/4`, `0 < s ≤ 1` and
+`|φ_ν(t) - e^{-st²/2}| ≤ K (1+|t|)² n^{-3a}` for `|t| ≤ n^a`, where `0 < a ≤ 1/4`, `0 < s ≤ 1` and
 `n ≥ 3`, then `sup_x |F_ν(x) - F_{N(0,s)}(x)| ≤ (12 + 32K + 6/√s) n^{-a} log n`
 (`kolmogorov_of_charFun`).
 
@@ -48,7 +48,7 @@ theorem kolmogorov_of_charFun (ν : Measure ℝ) [IsProbabilityMeasure ν] (s : 
     (hs1 : (s : ℝ) ≤ 1) (a : ℝ) (ha : 0 < a) (ha1 : a ≤ 1 / 4) (n K : ℝ) (hn : 3 ≤ n) (hK : 0 ≤ K)
     (hsmall : ∀ t, ‖charFun ν t - 1‖ ≤ √n * |t|)
     (hrate : ∀ t, |t| ≤ n ^ a →
-      ‖charFun ν t - charFun (gaussianReal 0 s) t‖ ≤ K * (1 + |t|) ^ 3 * n ^ (-(4 * a)))
+      ‖charFun ν t - charFun (gaussianReal 0 s) t‖ ≤ K * (1 + |t|) ^ 2 * n ^ (-(3 * a)))
     (x : ℝ) :
     |cdf ν x - cdf (gaussianReal 0 s) x|
       ≤ (12 + 32 * K + 6 / √(s : ℝ)) * (n ^ (-a) * Real.log n) := by
@@ -82,7 +82,7 @@ theorem kolmogorov_of_charFun (ν : Measure ℝ) [IsProbabilityMeasure ν] (s : 
   set D : ℝ → ℂ := fun t => charFun ν t - charFun (gaussianReal 0 s) t with hD
   set f : ℝ → ℝ := fun t => gk v t * ‖D t‖ / |t| with hf
   set c1 := √n + 1 with hc1
-  set A2 := K * (1 + T) ^ 3 * n ^ (-(4 * a)) with hA2
+  set A2 := K * (1 + T) ^ 2 * n ^ (-(3 * a)) with hA2
   set S := (fun t : ℝ => |t|) ⁻¹' Icc ε T with hS
   set k1 : ℝ → ℝ := (Icc (-ε) ε).indicator (fun _ => c1) with hk1
   set k2 : ℝ → ℝ := S.indicator (fun t => A2 * |t|⁻¹) with hk2
@@ -132,10 +132,10 @@ theorem kolmogorov_of_charFun (ν : Measure ℝ) [IsProbabilityMeasure ν] (s : 
         exact ⟨h1.le, h2⟩
       have hDle : ‖D t‖ ≤ A2 := by
         have := hrate t h2
-        calc ‖D t‖ ≤ K * (1 + |t|) ^ 3 * n ^ (-(4 * a)) := this
+        calc ‖D t‖ ≤ K * (1 + |t|) ^ 2 * n ^ (-(3 * a)) := this
           _ ≤ A2 := by
             rw [hA2]
-            have : (1 + |t|) ^ 3 ≤ (1 + T) ^ 3 := by
+            have : (1 + |t|) ^ 2 ≤ (1 + T) ^ 2 := by
               apply pow_le_pow_left₀ (by positivity); linarith
             gcongr
       have : f t ≤ A2 * |t|⁻¹ := by
@@ -262,16 +262,16 @@ theorem kolmogorov_of_charFun (ν : Measure ℝ) [IsProbabilityMeasure ν] (s : 
       rw [hε, div_div_eq_mul_div, div_one, Real.log_mul hTpos.ne' hn0.ne', hT,
         Real.log_rpow hn0]
       rw [← hL]; nlinarith
-    have hT3 : (1 + T) ^ 3 ≤ 8 * T ^ 3 := by nlinarith [sq_nonneg T]
-    have hTpow : T ^ 3 * n ^ (-(4 * a)) = n ^ (-a) := by
+    have hT3 : (1 + T) ^ 2 ≤ 8 * T ^ 2 := by nlinarith
+    have hTpow : T ^ 2 * n ^ (-(3 * a)) = n ^ (-a) := by
       rw [hT, ← Real.rpow_natCast, ← Real.rpow_mul hn0.le, ← Real.rpow_add hn0]
       congr 1; push_cast; ring
     have hlog0 : 0 ≤ Real.log (T / ε) := Real.log_nonneg (by rw [le_div_iff₀ hε0]; linarith)
-    have hn10 : 0 ≤ n ^ (-(4 * a)) := (Real.rpow_pos_of_pos hn0 _).le
+    have hn10 : 0 ≤ n ^ (-(3 * a)) := (Real.rpow_pos_of_pos hn0 _).le
     calc 2 * A2 * Real.log (T / ε)
-        ≤ 2 * (K * (8 * T ^ 3) * n ^ (-(4 * a))) * (2 * L) := by
+        ≤ 2 * (K * (8 * T ^ 2) * n ^ (-(3 * a))) * (2 * L) := by
           rw [hA2]; gcongr
-      _ = 32 * K * ((T ^ 3 * n ^ (-(4 * a))) * L) := by ring
+      _ = 32 * K * ((T ^ 2 * n ^ (-(3 * a))) * L) := by ring
       _ = _ := by rw [hTpow]
   have e3 : B3 * √(π / ((v : ℝ) / 4)) ≤ 8 * (n ^ (-a) * L) := by
     have hvT : (v : ℝ) * T ^ 2 = L ^ 2 := by rw [hvv, ← hTw]; ring

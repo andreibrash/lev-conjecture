@@ -22,7 +22,8 @@ theorem, lemma and proposition in two papers:
 |---|---|
 | `v1` (also `lev-v1`) | Paper 1 (the version cited in its submission) |
 | `clt-v1` | Papers 1 and 2, first version of the CLT formalization. |
-| `clt-v1.1` | Papers 1 and 2, with a stronger rate of convergence (Theorem 2 and Corollary 2 of paper 2). Same Lean and build files as the arXiv ancillary files of paper 2. The paper 1 files are unchanged from `v1`. |
+| `clt-v1.1` | Papers 1 and 2, with a stronger rate of convergence for paper 2. |
+| `clt-v1.2` | Papers 1 and 2, with the rate improved again (Theorem 2 and Corollary 2 of paper 2). Same Lean and build files as the arXiv ancillary files of paper 2. The paper 1 files are unchanged from `v1`. |
 
 ## Building
 
