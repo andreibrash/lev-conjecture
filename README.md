@@ -11,7 +11,8 @@ theorem, lemma and proposition in two papers:
 1. *Distinct partial sums of a random ordering of a finite abelian group: a proof of Lev's conjecture*,
    [arXiv:2612.33393](https://arxiv.org/abs/2612.33393): E N = n(1 − (1 − 1/n)^n) + O(log n), the second-order
    term, and Var N = (e^{-1} − 2e^{-2}) n + O(log² n).
-2. *A central limit theorem for the number of distinct partial sums of a random ordering of a finite abelian group*:
+2. *A central limit theorem for the number of distinct partial sums of a random ordering of a finite abelian group*,
+   [arXiv:2612.43290](https://arxiv.org/abs/2612.43290):
    (N − c(n))/√n converges in distribution to N(0, e^{-1} − 2e^{-2}); a rate for the characteristic function and
    in Kolmogorov distance; CLTs for the first m partial sums and convergence of the finite-dimensional
    distributions of the process.
